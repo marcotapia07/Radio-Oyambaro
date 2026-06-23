@@ -1,0 +1,1680 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel Administrativo | Radio Oyambaro</title>
+
+<style>
+
+body{
+font-family:'Segoe UI',sans-serif;
+background:linear-gradient(
+160deg,
+#071a3d,
+#0d2d66,
+#123d87
+);
+color:white;
+margin:0;
+padding:40px;
+}
+
+.admin-container{
+max-width:800px;
+margin:auto;
+background:rgba(255,255,255,.06);
+backdrop-filter:blur(15px);
+border:1px solid rgba(94,200,255,.15);
+border-radius:16px;
+padding:30px;
+box-shadow:0 10px 40px rgba(0,0,0,.45);
+}
+
+h2{
+margin-bottom:20px;
+color:#5ec8ff;
+}
+
+select,input{
+width:100%;
+padding:12px;
+border-radius:8px;
+border:1px solid rgba(94,200,255,.18);
+background:rgba(255,255,255,.05);
+color:white;
+margin-bottom:15px;
+}
+
+input:focus,
+select:focus{
+outline:none;
+border-color:#5ec8ff;
+box-shadow:0 0 12px rgba(94,200,255,.25);
+}
+
+input::placeholder{
+color:#ccc;
+}
+
+button{
+background:linear-gradient(
+135deg,
+#1e88ff,
+#5ec8ff
+);
+border:none;
+padding:12px 20px;
+border-radius:8px;
+color:white;
+font-weight:600;
+cursor:pointer;
+transition:.3s;
+}
+
+button:hover{
+transform:translateY(-2px);
+box-shadow:0 8px 20px rgba(30,136,255,.4);
+}
+
+.admin-header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:20px;
+}
+
+.lista-item{
+background:rgba(255,255,255,.05);
+padding:10px;
+border-radius:8px;
+margin-bottom:10px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.eliminar-btn{
+background:#e53935;
+padding:6px 12px;
+font-size:12px;
+}
+
+hr{
+border:1px solid rgba(255,255,255,.1);
+margin:25px 0;
+}
+
+.admin-menu{
+display:flex;
+gap:10px;
+margin-bottom:20px;
+}
+
+.admin-menu button{
+background:rgba(255,255,255,.06);
+border:1px solid rgba(94,200,255,.15);
+}
+
+select{
+background-color:#0d2d66;
+color:white;
+}
+
+select option{
+background-color:#0d2d66;
+color:white;
+}
+
+.titulo-dia{
+margin-top:20px;
+margin-bottom:10px;
+color:#5ec8ff;
+font-weight:800;
+font-size:18px;
+border-left:4px solid #5ec8ff;
+padding-left:10px;
+}
+
+.lista-item{
+display:flex;
+justify-content:space-between;
+align-items:center;
+background:rgba(255,255,255,.05);
+border:1px solid rgba(94,200,255,.08);
+padding:10px;
+border-radius:10px;
+margin-bottom:8px;
+transition:.3s;
+}
+
+.lista-item:hover{
+background:rgba(255,255,255,.08);
+border-color:rgba(94,200,255,.2);
+}
+
+#previewNoticia,
+#imgPreviewIG{
+border-radius:12px;
+border:2px solid rgba(94,200,255,.15);
+box-shadow:0 4px 12px rgba(0,0,0,.3);
+margin-top:10px;
+transition:all .3s;
+}
+
+#previewNoticia:hover, #imgPreviewIG:hover{
+transform:scale(1.03);
+}
+
+.preview-label{
+font-size:12px;
+color:#c8ddff;
+margin-top:8px;
+}
+</style>
+</head>
+
+<body>
+
+    <div id="lockScreen" style="
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:#14082b;
+display:flex;
+align-items:center;
+justify-content:center;
+z-index:9999;
+">
+
+<div style="background:#1a0b35;padding:30px;border-radius:10px;text-align:center;">
+<h2>Panel Administrativo Radio Oyambaro</h2>
+
+<form>
+<input type="password" id="adminPass" placeholder="Contraseña">
+<br><br>
+<button onclick="unlock()">Ingresar</button>
+</form>
+</div>
+
+</div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+
+    <script>
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAvbzf90CnoU4Jj-Qd_ZfcVzowk6Qy1-A4",
+            authDomain: "radio-oyambari.firebaseapp.com",
+            projectId: "radio-oyambari",
+            storageBucket: "radio-oyambari.firebasestorage.app",
+            messagingSenderId: "210628481649",
+            appId: "1:210628481649:web:f5e5231abac896bd8b81d0"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+
+        const db = firebase.firestore();
+
+        // 🔥 SOLUCIÓN CLAVE
+        db.settings({
+        experimentalForceLongPolling: true,
+        useFetchStreams: false
+        });
+
+        firebase.firestore().enablePersistence()
+        .catch((err) => {
+        console.log("Persistencia no disponible", err);
+        });
+    </script>
+
+
+<button onclick="logout()">Cerrar sesión</button>
+
+<script>
+function logout(){
+localStorage.removeItem("admin");
+window.location.href="index.html";
+}
+</script>
+
+<div class="admin-menu">
+
+<button onclick="mostrarPanel('programacion')">📻 Programación</button>
+<button onclick="mostrarPanel('auspiciantes')">🤝 Auspiciantes</button>
+<button onclick="mostrarPanel('equipo')">👥 Equipo</button>
+<button onclick="mostrarPanel('galeria')">🖼️ Galería</button>
+<button onclick="mostrarPanel('noticias')">📰 Noticias</button>
+<button onclick="mostrarPanel('rendicion')">
+📄 Rendición de Cuentas
+</button>
+
+</div>
+
+<div id="panel-programacion" class="panel-admin">
+
+<div class="admin-container">
+
+<div class="admin-header">
+<h2>Panel Administrador</h2>
+<button onclick="logout()">Cerrar sesión</button>
+</div>
+
+<h2>Agregar Programación</h2>
+
+<div id="formProgramacion"> 
+<select id="dia">
+<option value="lv">Lunes a Viernes</option>
+<option value="sab">Sábado</option>
+<option value="dom">Domingo</option>
+</select>
+
+<select id="categoria">
+<option value="cat-noticias">📰 Noticias</option>
+<option value="cat-deporte">⚽ Deportes</option>
+<option value="cat-musica">🎵 Música</option>
+<option value="cat-cultural">🌿 Cultural</option>
+<option value="cat-religion">✝️ Espiritual</option>
+</select>
+
+<label>Hora Inicio</label>
+<input type="time" id="hora1">
+
+<label>Hora Fin</label>
+<input type="time" id="hora2">
+
+<input type="text" id="titulo" placeholder="Titulo">
+
+<input type="text" id="descripcion" placeholder="Descripcion">
+
+<button id="btnAgregar" onclick="agregarProgramacion()">Agregar Programación</button>
+
+<button id="btnGuardar" onclick="agregarProgramacion()" style="display:none;">
+Guardar Cambios
+</button>
+
+</div>
+
+<hr>
+
+<h2>Eliminar Programación</h2>
+
+<div id="listaProgramacion"></div>
+
+</div>
+</div>
+
+<div id="panel-auspiciantes" class="panel-admin" style="display:none;">
+
+<h2>Agregar Auspiciante</h2>
+
+<input type="file" id="imagenAds">
+
+<input type="text" id="linkAds" placeholder="Link del Auspiciante">
+
+<button onclick="agregarAuspiciante()">Agregar Auspiciante</button>
+
+<hr>
+
+<h2>Eliminar Auspiciante</h2>
+
+<div id="listaAds"></div>
+
+</div>
+
+<div id="panel-galeria" class="panel-admin" style="display:none;">
+
+<h2>Agregar Imagen Galería</h2>
+
+<input type="file" id="imagenGaleria">
+
+<input type="text" id="tituloGaleria" placeholder="Título">
+
+<input type="text" id="descripcionGaleria" placeholder="Descripción">
+
+<button onclick="agregarGaleria()">Agregar Imagen</button>
+
+<hr>
+
+<h2>Eliminar Imagen</h2>
+
+<div id="listaGaleria"></div>
+
+</div>
+
+<div id="panel-noticias" class="panel-admin" style="display:none;">
+
+<div id="formNoticias">
+
+<h2>Agregar Noticia</h2>
+
+<input type="file" id="imgNoticia">
+<img id="previewNoticia" style="width:100%;max-width:200px;margin-top:10px;display:none;">
+
+<select id="catNoticia">
+<option>⚽ Deportes</option>
+<option>🎵 Música</option>
+<option>📰 Noticias</option>
+<option>🎙️ Radio</option>
+</select>
+
+<input type="text" id="tituloNoticia" placeholder="Título">
+
+<textarea id="descNoticia" placeholder="Descripción corta"></textarea>
+
+<textarea id="contenidoNoticia" placeholder="Contenido completo"></textarea>
+
+<button id="btnAgregarNoticia" onclick="agregarNoticia()">Agregar Noticia</button>
+<button id="btnGuardarNoticia" onclick="agregarNoticia()" style="display:none;">Guardar Cambios</button>
+<button id="btnCancelarNoticia" onclick="cancelarEdicionNoticia()" style="display:none;">Cancelar</button>
+
+</div>
+
+<hr>
+
+<div id="formInstagram">    
+
+<h2>Importar desde Instagram</h2>
+
+<input type="text" id="linkInstagram" placeholder="Link de Instagram">
+<input type="file" id="imgInstagram">
+<input type="text" id="tituloIG" placeholder="Título (opcional)">
+<input type="text" id="descIG" placeholder="Descripción corta (opcional)">
+<button id="btnAgregarIG" onclick="importarInstagram()">Importar</button>
+<button id="btnGuardarIG" onclick="importarInstagram()" style="display:none;">Guardar Cambios</button>
+<button id="btnCancelarIG" onclick="cancelarEdicionInstagram()" style="display:none;">Cancelar</button>
+
+<img id="imgPreviewIG" style="width:100%;max-width:200px;margin-top:10px;display:none;">
+
+</div>
+
+<hr>
+
+<h2>Eliminar Noticias</h2>
+
+<div id="listaNoticias"></div>
+
+</div>
+
+<div id="panel-equipo" class="panel-admin" style="display:none;">
+
+<h2>Agregar Miembro</h2>
+
+<input type="file" id="imgEquipo">
+
+<input type="text" id="esloganEquipo" placeholder="Eslogan (ej: Voz de confianza)">
+
+<!-- futuro -->
+<input type="text" id="nombreEquipo" placeholder="Nombre (opcional)">
+<input type="text" id="rolEquipo" placeholder="Rol (opcional)">
+
+<button id="btnAgregarEquipo" onclick="agregarEquipo()">Agregar Miembro</button>
+<button id="btnGuardarEquipo" onclick="agregarEquipo()" style="display:none;">Guardar Cambios</button>
+<button id="btnCancelarEquipo" onclick="cancelarEdicionEquipo()" style="display:none;">Cancelar</button>
+
+<img id="previewEquipo" style="width:100%;max-width:120px;margin-top:10px;display:none;">
+
+<hr>
+
+<h2>Eliminar Miembros</h2>
+
+<div id="listaEquipo"></div>
+
+</div>
+
+
+<div id="panel-rendicion" class="panel-admin" style="display:none;">
+
+<h2>Agregar Rendición de Cuentas</h2>
+
+<input type="text"
+       id="tituloRendicion"
+       placeholder="Título de la Rendición de Cuentas">
+
+<input type="number"
+       id="anioRendicion"
+       placeholder="Año">
+
+<label><strong>📄 Documento PDF</strong></label>
+
+<input type="file"
+       id="pdfRendicion"
+       accept=".pdf">
+
+<label><strong>🎵 Archivo de Audio</strong></label>
+
+<input type="file"
+       id="audioRendicion"
+       accept="audio/*">
+
+<button onclick="agregarRendicion()">
+Agregar Rendición
+</button>
+
+<hr>
+
+<h2>Registros Existentes</h2>
+
+<div id="listaRendicion"></div>
+
+</div>
+
+<script>
+
+function mostrarLista(){
+
+db.collection("programacion").get().then((querySnapshot)=>{
+
+let grupos = {
+lv: [],
+sab: [],
+dom: []
+};
+
+// 🔥 AGRUPAR
+querySnapshot.forEach((doc)=>{
+
+let p = doc.data();
+p.id = doc.id;
+
+if(grupos[p.dia]){
+grupos[p.dia].push(p);
+}
+
+});
+
+// 🔥 ORDENAR POR HORA
+Object.keys(grupos).forEach(dia=>{
+grupos[dia].sort((a,b)=> a.hora1.localeCompare(b.hora1));
+});
+
+// 🔥 HTML FINAL
+let html = "";
+
+// función para pintar cada bloque
+function pintar(diaNombre, lista){
+
+if(lista.length === 0) return "";
+
+let bloque = `<h3 class="titulo-dia">${diaNombre}</h3>`;
+
+lista.forEach(p=>{
+bloque += `
+<div class="lista-item">
+<span>${p.hora1} - ${p.titulo}</span>
+
+<div>
+<button onclick="editarProgramacion('${p.id}')">Editar</button>
+<button onclick="eliminar('${p.id}')">Eliminar</button>
+</div>
+
+</div>
+`;
+});
+
+return bloque;
+
+}
+
+html += pintar("Lunes a Viernes", grupos.lv);
+html += pintar("Sábado", grupos.sab);
+html += pintar("Domingo", grupos.dom);
+
+document.getElementById("listaProgramacion").innerHTML = html;
+
+});
+
+}
+
+</script>
+
+<script>
+
+function agregarProgramacion(){
+
+let categoria = document.getElementById("categoria");
+let categoriaTexto = categoria.options[categoria.selectedIndex].text;
+
+let data = {
+dia:document.getElementById("dia").value,
+hora1:document.getElementById("hora1").value,
+hora2:document.getElementById("hora2").value,
+color:categoria.value,
+categoria:categoriaTexto,
+titulo:document.getElementById("titulo").value,
+descripcion:document.getElementById("descripcion").value
+};
+
+// 🔥 EDITAR
+if(window.editandoId){
+
+db.collection("programacion").doc(window.editandoId).update(data)
+.then(()=>{
+alert("Programación actualizada");
+
+window.editandoId = null;
+cambiarModoEdicion(false);
+limpiarFormProgramacion(); // 🔥 LIMPIAR
+
+mostrarLista();
+});
+
+}else{
+
+// 🔥 AGREGAR
+db.collection("programacion").add(data)
+.then(()=>{
+alert("Programación agregada");
+
+// 🔥 LIMPIAR
+limpiarFormProgramacion();
+
+mostrarLista();
+});
+
+}
+
+}
+
+function limpiarFormProgramacion(){
+
+document.getElementById("dia").value = "";
+document.getElementById("hora1").value = "";
+document.getElementById("hora2").value = "";
+document.getElementById("titulo").value = "";
+document.getElementById("descripcion").value = "";
+
+}
+
+function editarProgramacion(id){
+
+db.collection("programacion").doc(id).get().then((doc)=>{
+
+let p = doc.data();
+
+// llenar campos
+document.getElementById("dia").value = p.dia;
+document.getElementById("hora1").value = p.hora1;
+document.getElementById("hora2").value = p.hora2;
+document.getElementById("titulo").value = p.titulo;
+document.getElementById("descripcion").value = p.descripcion;
+
+// guardar ID
+window.editandoId = id;
+
+// 🔥 SCROLL AL FORM
+document.getElementById("formProgramacion").scrollIntoView({
+    behavior: "smooth"
+});
+
+// 🔥 cambiar botón
+cambiarModoEdicion(true);
+
+});
+
+}
+
+function cambiarModoEdicion(editando){
+
+let btnAgregar = document.getElementById("btnAgregar");
+let btnGuardar = document.getElementById("btnGuardar");
+
+if(editando){
+btnAgregar.style.display = "none";
+btnGuardar.style.display = "inline-block";
+}else{
+btnAgregar.style.display = "inline-block";
+btnGuardar.style.display = "none";
+}
+
+}
+
+function estaEnVivo(horaInicio, horaFin){
+
+let ahora = new Date();
+
+let horaActual = ahora.getHours().toString().padStart(2,'0') + ":" + 
+                 ahora.getMinutes().toString().padStart(2,'0');
+
+return horaActual >= horaInicio && horaActual <= horaFin;
+
+}
+
+</script>
+
+<script>
+function guardarProgramacion(data){
+
+db.collection("programacion").add(data)
+.then(()=>{
+alert("Programación agregada correctamente");
+location.reload();
+})
+.catch((error)=>{
+console.error("Error:", error);
+});
+
+}
+
+mostrarLista();
+</script>
+
+<script>
+
+function eliminar(id){
+
+    if(!confirm("¿Eliminar este programa?")) return;
+
+    db.collection("programacion").doc(id).delete().then(()=>{
+        mostrarLista(); 
+    });
+
+}
+</script>
+
+<script>
+
+function mostrarPanel(panel){
+
+document.querySelectorAll(".panel-admin").forEach(p=>{
+p.style.display="none";
+});
+
+document.getElementById("panel-"+panel).style.display="block";
+
+// 🔥 cargar datos según panel
+if(panel === "equipo"){
+    if(typeof mostrarEquipoAdmin === "function"){
+        mostrarEquipoAdmin();
+    }
+}
+
+if(panel === "noticias"){
+    if(typeof mostrarNoticias === "function"){
+        mostrarNoticias();
+    }
+}
+
+if(panel === "rendicion"){
+    if(typeof mostrarRendicion === "function"){
+        mostrarRendicion();
+    }
+}
+
+}
+
+</script>
+
+
+
+<script>
+
+function mostrarAds(){
+
+db.collection("auspiciantes").get().then((querySnapshot)=>{
+
+let html = "";
+
+querySnapshot.forEach((doc)=>{
+
+let a = doc.data();
+
+html += `
+<div class="lista-item">
+<img src="${a.imagen}" width="80">
+<button class="eliminar-btn" onclick="eliminarAds('${doc.id}')">Eliminar</button>
+</div>
+`
+
+})
+
+document.getElementById("listaAds").innerHTML = html;
+
+})
+
+}
+
+</script>
+
+<script>
+
+function agregarAuspiciante(){
+
+let imagen = document.getElementById("imagenAds").files[0];
+let link = document.getElementById("linkAds").value;
+
+let reader = new FileReader();
+
+reader.onload = function(e){
+
+let data = {
+
+imagen:e.target.result,
+link:link
+
+}
+
+db.collection("auspiciantes").add(data)
+.then(()=>{
+
+alert("Auspiciante agregado");
+
+limpiarFormAds();
+
+mostrarAds();
+
+})
+
+}
+
+reader.readAsDataURL(imagen);
+
+}
+
+function limpiarFormAds(){
+
+document.getElementById("imagenAds").value = "";
+document.getElementById("linkAds").value = "";
+
+}
+
+</script>
+<script>
+    function eliminarAds(id){
+
+        if(!confirm("¿Eliminar auspiciante?")) return;
+
+        db.collection("auspiciantes").doc(id).delete()
+        .then(()=>{
+            mostrarAds(); 
+        })
+        .catch(()=>{
+            alert("Error al eliminar");
+        });
+    }
+</script>
+
+<script>
+
+function agregarGaleria(){
+
+let imagen = document.getElementById("imagenGaleria").files[0];
+let titulo = document.getElementById("tituloGaleria").value;
+let descripcion = document.getElementById("descripcionGaleria").value;
+
+let reader = new FileReader();
+
+reader.onload = function(e){
+
+let data = {
+
+imagen:e.target.result,
+titulo:titulo,
+descripcion:descripcion
+
+}
+
+db.collection("galeria").add(data)
+.then(()=>{
+
+alert("Imagen agregada");
+
+limpiarFormGaleria();
+
+mostrarGaleria();
+
+})
+
+}
+
+reader.readAsDataURL(imagen);
+
+}
+
+function limpiarFormGaleria(){
+
+document.getElementById("imagenGaleria").value = "";
+document.getElementById("tituloGaleria").value = "";
+document.getElementById("descripcionGaleria").value = "";
+
+}
+
+</script>
+
+<script>
+
+function mostrarGaleria(){
+
+db.collection("galeria").get().then((querySnapshot)=>{
+
+let html = "";
+
+querySnapshot.forEach((doc)=>{
+
+let g = doc.data();
+
+html += `
+<div class="lista-item">
+<img src="${g.imagen}" width="80">
+<span>${g.titulo}</span>
+<button class="eliminar-btn" onclick="eliminarGaleria('${doc.id}')">Eliminar</button>
+</div>
+`
+
+})
+
+document.getElementById("listaGaleria").innerHTML = html;
+
+})
+
+}
+
+</script>
+
+<script>
+
+function eliminarGaleria(id){
+
+    if(!confirm("¿Eliminar imagen de la galería?")) return;
+
+    db.collection("galeria").doc(id).delete()
+    .then(()=>{
+        mostrarGaleria(); 
+    })
+    .catch(()=>{
+        alert("Error al eliminar");
+    });
+}
+
+</script>
+
+
+<script>
+
+function agregarNoticia(){
+
+let imagen = document.getElementById("imgNoticia").files[0];
+let categoria = document.getElementById("catNoticia").value;
+let titulo = document.getElementById("tituloNoticia").value;
+let descripcion = document.getElementById("descNoticia").value;
+let contenido = document.getElementById("contenidoNoticia").value;
+
+// función para guardar
+let guardar = (imgBase64)=>{
+
+let data = {
+imagen: imgBase64,
+categoria,
+titulo,
+descripcion,
+contenido,
+fecha: new Date(),
+};
+
+// 🔥 EDITAR
+if(window.editandoNoticiaId){
+
+db.collection("noticias").doc(window.editandoNoticiaId).update(data)
+.then(()=>{
+alert("Noticia actualizada");
+
+window.editandoNoticiaId = null;
+cambiarModoEdicionNoticias(false);
+limpiarFormNoticia();
+
+});
+
+// 🔥 AGREGAR
+}else{
+
+db.collection("noticias").add(data)
+.then(()=>{
+alert("Noticia agregada");
+limpiarFormNoticia();
+});
+
+}
+
+};
+
+// 🔥 SI SUBE IMAGEN NUEVA
+if(imagen && imagen.size > 0){
+let reader = new FileReader();
+reader.onload = e => guardar(e.target.result);
+reader.readAsDataURL(imagen);
+}else{
+
+// 🔥 MANTENER IMAGEN SI ESTÁ EDITANDO
+if(window.editandoNoticiaId){
+
+db.collection("noticias").doc(window.editandoNoticiaId).get().then(doc=>{
+let actual = doc.data();
+guardar(actual.imagen);
+});
+
+}else{
+guardar("");
+}
+
+}
+
+}
+
+function limpiarFormNoticia(){
+
+document.getElementById("imgNoticia").value = "";
+document.getElementById("catNoticia").value = "";
+document.getElementById("tituloNoticia").value = "";
+document.getElementById("descNoticia").value = "";
+document.getElementById("contenidoNoticia").value = "";
+
+// 🔥 LIMPIAR PREVIEW
+const preview = document.getElementById("previewNoticia");
+preview.src = "";
+preview.style.display = "none";
+
+}
+
+function cancelarEdicionNoticia(){
+
+window.editandoNoticiaId = null;
+
+limpiarFormNoticia();
+cambiarModoEdicionNoticias(false);
+
+}
+
+</script>
+
+<script>
+
+function mostrarNoticias(){
+
+db.collection("noticias")
+.orderBy("fecha","desc")
+.onSnapshot((query)=>{
+
+let html="";
+
+query.forEach((doc)=>{
+
+let n = doc.data();
+
+html += `
+<div class="lista-item">
+<img src="${n.imagen}" width="60">
+<span>${n.titulo}</span>
+
+<div>
+<button onclick="editarNoticia('${doc.id}')">Editar</button>
+<button onclick="eliminarNoticia('${doc.id}')">Eliminar</button>
+</div>
+
+</div>
+`;
+
+});
+
+document.getElementById("listaNoticias").innerHTML = html;
+
+});
+
+}
+
+
+function editarNoticia(id){
+
+db.collection("noticias").doc(id).get().then((doc)=>{
+
+let n = doc.data();
+
+// guardar ID
+window.editandoNoticiaId = id;
+
+// 🔥 DETECTAR TIPO
+if(n.tipo === "instagram"){
+
+// llenar formulario IG
+document.getElementById("linkInstagram").value = n.contenido;
+document.getElementById("tituloIG").value = n.titulo;
+document.getElementById("descIG").value = n.descripcion;
+
+document.getElementById("imgPreviewIG").src = n.imagen;
+document.getElementById("imgPreviewIG").style.display = "block";
+
+// scroll IG
+document.getElementById("formInstagram").scrollIntoView({
+behavior:"smooth"
+});
+
+// cambiar modo
+cambiarModoEdicionInstagram(true);
+
+}else{
+
+// llenar formulario normal
+document.getElementById("previewNoticia").src = n.imagen;
+document.getElementById("previewNoticia").style.display = "block";
+document.getElementById("catNoticia").value = n.categoria;
+document.getElementById("tituloNoticia").value = n.titulo;
+document.getElementById("descNoticia").value = n.descripcion;
+document.getElementById("contenidoNoticia").value = n.contenido;
+
+// scroll normal
+document.getElementById("formNoticias").scrollIntoView({
+behavior:"smooth"
+});
+
+// cambiar modo
+cambiarModoEdicionNoticias(true);
+
+}
+
+});
+}
+
+function cambiarModoEdicionNoticias(editando){
+
+let agregar = document.getElementById("btnAgregarNoticia");
+let guardar = document.getElementById("btnGuardarNoticia");
+let cancelar = document.getElementById("btnCancelarNoticia");
+
+if(editando){
+agregar.style.display = "none";
+guardar.style.display = "inline-block";
+cancelar.style.display = "inline-block";
+}else{
+agregar.style.display = "inline-block";
+guardar.style.display = "none";
+cancelar.style.display = "none";
+}
+
+}
+
+function cambiarModoEdicionInstagram(editando){
+
+let a = document.getElementById("btnAgregarIG");
+let g = document.getElementById("btnGuardarIG");
+let c = document.getElementById("btnCancelarIG");
+
+if(editando){
+a.style.display="none";
+g.style.display="inline-block";
+c.style.display="inline-block";
+}else{
+a.style.display="inline-block";
+g.style.display="none";
+c.style.display="none";
+}
+
+}
+</script>
+<script>
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    // 🔥 PREVIEW NOTICIA NORMAL
+    const inputNoticia = document.getElementById("imgNoticia");
+
+    if(inputNoticia){
+        inputNoticia.addEventListener("change", function(e){
+            const file = e.target.files[0];
+            if(file){
+                const reader = new FileReader();
+                reader.onload = function(ev){
+                    document.getElementById("previewNoticia").src = ev.target.result;
+                    document.getElementById("previewNoticia").style.display = "block";
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+
+    // 🔥 PREVIEW INSTAGRAM
+    const inputIG = document.getElementById("imgInstagram");
+
+    if(inputIG){
+        inputIG.addEventListener("change", function(e){
+            const file = e.target.files[0];
+            if(file){
+                const reader = new FileReader();
+                reader.onload = function(ev){
+                    document.getElementById("imgPreviewIG").src = ev.target.result;
+                    document.getElementById("imgPreviewIG").style.display = "block";
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+
+    const inputEquipo = document.getElementById("imgEquipo");
+
+    if(inputEquipo){
+        inputEquipo.addEventListener("change", function(e){
+            const file = e.target.files[0];
+            if(file){
+                const reader = new FileReader();
+                reader.onload = function(ev){
+                    document.getElementById("previewEquipo").src = ev.target.result;
+                    document.getElementById("previewEquipo").style.display = "block";
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+
+});
+
+</script>
+
+<script>
+
+function eliminarNoticia(id){
+
+    if(!confirm("¿Seguro que deseas eliminar este elemento?")) return;
+
+    db.collection("noticias").doc(id).delete()
+    .then(()=>{
+        mostrarNoticias(); // 🔥 CAMBIO
+    })
+    .catch(()=>{
+        alert("Error al eliminar");
+    });
+
+}
+
+</script>
+
+
+
+
+<script>
+mostrarGaleria();
+</script>
+<script>
+mostrarNoticias();
+</script>
+<script>
+mostrarAds(); 
+</script>
+
+
+
+<script>
+
+function agregarEquipo(){
+
+let imagen = document.getElementById("imgEquipo").files[0];
+let eslogan = document.getElementById("esloganEquipo").value;
+let nombre = document.getElementById("nombreEquipo").value;
+let rol = document.getElementById("rolEquipo").value;
+
+// función para guardar
+let guardar = (imgBase64)=>{
+
+let data = {
+imagen: imgBase64,
+eslogan: eslogan,
+nombre: nombre || "Miembro del equipo",
+rol: rol || "Radio Oyambaro"
+};
+
+// 🔥 EDITAR
+if(window.editandoEquipoId){
+
+db.collection("equipo").doc(window.editandoEquipoId).update(data)
+.then(()=>{
+alert("Miembro actualizado");
+
+window.editandoEquipoId = null;
+cambiarModoEdicionEquipo(false);
+limpiarFormEquipo();
+mostrarEquipoAdmin();
+});
+
+}else{
+
+// 🔥 AGREGAR
+db.collection("equipo").add(data)
+.then(()=>{
+alert("Miembro agregado");
+limpiarFormEquipo();
+mostrarEquipoAdmin();
+});
+
+}
+
+};
+
+// 🔥 SI SUBE IMAGEN NUEVA
+if(imagen && imagen.size > 0){
+let reader = new FileReader();
+reader.onload = e => guardar(e.target.result);
+reader.readAsDataURL(imagen);
+}else{
+
+// 🔥 mantener imagen si está editando
+if(window.editandoEquipoId){
+
+db.collection("equipo").doc(window.editandoEquipoId).get().then(doc=>{
+let actual = doc.data();
+guardar(actual.imagen);
+});
+
+}else{
+guardar("");
+}
+
+}
+
+}
+
+function limpiarFormEquipo(){
+
+document.getElementById("imgEquipo").value = "";
+document.getElementById("esloganEquipo").value = "";
+document.getElementById("nombreEquipo").value = "";
+document.getElementById("rolEquipo").value = "";
+
+// limpiar preview
+const preview = document.getElementById("previewEquipo");
+preview.src = "";
+preview.style.display = "none";
+
+}
+
+function editarEquipo(id){
+
+db.collection("equipo").doc(id).get().then((doc)=>{
+
+let e = doc.data();
+
+// guardar ID
+window.editandoEquipoId = id;
+
+// llenar campos
+document.getElementById("esloganEquipo").value = e.eslogan;
+document.getElementById("nombreEquipo").value = e.nombre;
+document.getElementById("rolEquipo").value = e.rol;
+
+// preview imagen
+document.getElementById("previewEquipo").src = e.imagen;
+document.getElementById("previewEquipo").style.display = "block";
+
+// scroll
+document.getElementById("panel-equipo").scrollIntoView({
+behavior:"smooth"
+});
+
+// cambiar modo
+cambiarModoEdicionEquipo(true);
+
+});
+
+}
+
+function eliminarEquipo(id){
+
+    if(!confirm("¿Eliminar miembro del equipo?")) return;
+
+    db.collection("equipo").doc(id).delete()
+    .then(()=>{
+        mostrarEquipoAdmin(); // 🔥 CAMBIO
+    })
+    .catch(()=>{
+        alert("Error al eliminar");
+    });
+}
+
+</script>
+
+<script>
+    function unlock(){
+
+let pass = document.getElementById("adminPass").value;
+
+const clave = atob("b3lhbWJhcm8yMDI2");
+
+if(pass === clave){
+
+localStorage.setItem("admin","true"); // 🔥 CAMBIO
+document.getElementById("lockScreen").style.display = "none";
+
+}else{
+alert("Contraseña incorrecta");
+}
+
+}
+
+window.addEventListener("load", ()=>{
+
+const ruta = window.location.pathname;
+
+// SOLO permitir admin si estás EXACTAMENTE en admin.html
+if(localStorage.getItem("admin") === "true" && ruta.includes("admin.html")){
+    document.getElementById("lockScreen").style.display = "none";
+}else{
+    localStorage.removeItem("admin");
+}
+
+});
+
+
+
+function cambiarModoEdicionEquipo(editando){
+
+let agregar = document.getElementById("btnAgregarEquipo");
+let guardar = document.getElementById("btnGuardarEquipo");
+let cancelar = document.getElementById("btnCancelarEquipo");
+
+if(editando){
+agregar.style.display = "none";
+guardar.style.display = "inline-block";
+cancelar.style.display = "inline-block";
+}else{
+agregar.style.display = "inline-block";
+guardar.style.display = "none";
+cancelar.style.display = "none";
+}
+
+}
+
+function cancelarEdicionEquipo(){
+
+window.editandoEquipoId = null;
+
+limpiarFormEquipo();
+cambiarModoEdicionEquipo(false);
+
+}
+
+function logout(){
+localStorage.removeItem("admin"); // 🔥 CAMBIO
+window.location.href="index.html";
+}
+</script>
+
+<script>
+
+window.mostrarEquipoAdmin = function(){
+
+db.collection("equipo").get().then((query)=>{
+
+let html = "";
+
+query.forEach((doc)=>{
+
+let e = doc.data();
+
+html += `
+<div class="lista-item">
+<img src="${e.imagen}" width="60">
+<span>${e.nombre}</span>
+
+<div>
+<button onclick="editarEquipo('${doc.id}')">Editar</button>
+<button class="eliminar-btn" onclick="eliminarEquipo('${doc.id}')">Eliminar</button>
+</div>
+
+</div>
+`;
+
+});
+
+document.getElementById("listaEquipo").innerHTML = html;
+
+});
+
+}
+
+</script>
+
+<script>
+   function importarInstagram(){
+
+let link = document.getElementById("linkInstagram").value;
+let titulo = document.getElementById("tituloIG").value;
+let descripcion = document.getElementById("descIG").value;
+let imagenFile = document.getElementById("imgInstagram").files[0];
+
+if(!link.includes("instagram.com")){
+alert("Link inválido");
+return;
+}
+
+let guardar = (imagen)=>{
+
+let data = {
+imagen: imagen,
+categoria: "📱 Instagram",
+titulo: titulo || "Publicación de Instagram",
+descripcion: descripcion || "Haz clic para ver en Instagram",
+contenido: link,
+fecha: new Date().toISOString(),
+tipo: "instagram"
+};
+
+// 🔥 EDITAR
+if(window.editandoNoticiaId){
+
+db.collection("noticias").doc(window.editandoNoticiaId).update(data)
+.then(()=>{
+alert("Instagram actualizado");
+
+window.editandoNoticiaId = null;
+cambiarModoEdicionInstagram(false);
+limpiarFormInstagram();
+});
+
+}else{
+
+// 🔥 AGREGAR
+db.collection("noticias").add(data)
+.then(()=>{
+alert("Instagram agregado");
+limpiarFormInstagram();
+});
+
+}
+
+};
+
+// imagen
+if(imagenFile){
+let reader = new FileReader();
+reader.onload = e => guardar(e.target.result);
+reader.readAsDataURL(imagenFile);
+}else{
+guardar("");
+}
+
+}
+
+function limpiarFormInstagram(){
+
+document.getElementById("linkInstagram").value = "";
+document.getElementById("tituloIG").value = "";
+document.getElementById("descIG").value = "";
+document.getElementById("imgInstagram").value = "";
+
+// 🔥 LIMPIAR PREVIEW
+const preview = document.getElementById("imgPreviewIG");
+preview.src = "";
+preview.style.display = "none";
+
+}
+
+function cancelarEdicionInstagram(){
+
+window.editandoNoticiaId = null;
+
+limpiarFormInstagram();
+cambiarModoEdicionInstagram(false);
+
+}
+</script>
+<script>
+
+async function agregarRendicion(){
+
+
+    let anio = document.getElementById("anioRendicion").value;
+    let titulo = document.getElementById("tituloRendicion").value;
+let pdf = document.getElementById("pdfRendicion").files[0];
+let audio = document.getElementById("audioRendicion").files[0];
+
+if(!anio || !titulo || !pdf || !audio){
+    alert("Complete todos los campos");
+    return;
+}
+
+try{
+
+    // PDF
+
+    let formPdf = new FormData();
+    formPdf.append("archivo", pdf);
+
+    let respPdf = await fetch("upload.php",{
+        method:"POST",
+        body:formPdf
+    });
+
+    let dataPdf = await respPdf.json();
+
+    if(!dataPdf.success){
+        alert(dataPdf.mensaje);
+        return;
+    }
+
+    // AUDIO
+
+    let formAudio = new FormData();
+    formAudio.append("archivo", audio);
+
+    let respAudio = await fetch("upload.php",{
+        method:"POST",
+        body:formAudio
+    });
+
+    let dataAudio = await respAudio.json();
+
+    if(!dataAudio.success){
+        alert(dataAudio.mensaje);
+        return;
+    }
+
+    // GUARDAR FIRESTORE
+
+   db.collection("rendicion").add({
+
+    anio: anio,
+
+    titulo: titulo,
+
+    pdfUrl: dataPdf.url,
+
+    audioUrl: dataAudio.url,
+
+    fecha: new Date()
+
+    })
+    .then(()=>{
+
+        alert("Rendición agregada");
+
+        document.getElementById("anioRendicion").value = "";
+        document.getElementById("tituloRendicion").value = "";
+        document.getElementById("pdfRendicion").value = "";
+        document.getElementById("audioRendicion").value = "";
+
+        mostrarRendicion();
+
+    });
+
+}catch(error){
+
+    console.log(error);
+    alert("Error al subir archivos");
+
+}
+
+}
+
+
+function mostrarRendicion(){
+
+db.collection("rendicion")
+.orderBy("anio","desc")
+.get()
+.then((query)=>{
+
+let html = "";
+
+query.forEach((doc)=>{
+
+let r = doc.data();
+
+html += `
+<div class="lista-item">
+
+<span>
+<strong>${r.titulo || 'Sin título'}</strong><br>
+Año ${r.anio}
+</span>
+
+<div>
+
+<a href="${r.pdfUrl}" target="_blank">
+PDF
+</a>
+
+<a href="${r.audioUrl}" target="_blank">
+Audio
+</a>
+
+<button onclick="eliminarRendicion('${doc.id}')">
+Eliminar
+</button>
+
+</div>
+
+</div>
+`;
+
+});
+
+document.getElementById("listaRendicion").innerHTML = html;
+
+});
+
+}
+
+function eliminarRendicion(id){
+
+if(!confirm("¿Eliminar registro?")) return;
+
+db.collection("rendicion")
+.doc(id)
+.delete()
+.then(()=>{
+
+    mostrarRendicion();
+
+});
+
+}
+</script>
+
+
+
+</body>
+
+</html>
+
